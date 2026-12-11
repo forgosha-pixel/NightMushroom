@@ -11,20 +11,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Find ZIP
-        run: |
-          find . -name "NightMushroom_GitHub_ready.zip"
-
       - name: Unpack project
-        run: |
-          unzip -o NightMushroom_GitHub_ready.zip -d .
-          ls -la
+        run: unzip -o NightMushroom_GitHub_ready.zip -d .
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Gradle
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gradle
 
       - name: Build APK
         run: |
