@@ -1,44 +1,39 @@
 name: Build Android APK
 
 on:
-workflow_dispatch:
+  workflow_dispatch:
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  - name: Find project archive
-    run: |
-      find . -name "*.zip"
+      - name: Unpack project
+        run: |
+          mkdir -p project
+          unzip -o NightMushroom_GitHub_ready.zip -d project
 
-  - name: Unpack project
-    run: |
-      mkdir -p project
-      unzip -o NightMushroom_GitHub_ready.zip -d project
-      find project -maxdepth 3 -type f | head -100
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - name: Setup Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
-  - name: Setup Gradle
-    uses: gradle/actions/setup-gradle@v4
-    with:
-      gradle-version: '8.7'
+      - name: Build APK
+        run: |
+          cd project/NightMushroom
+          gradle assembleDebug
 
-  - name: Build APK
-    run: |
-      cd project/NightMushroom
-      gradle assembleDebug
-
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: NightMushroom-debug-apk
-      path: project/NightMushroom/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NightMushroom-debug-apk
+          path: project/NightMushroom/app/build/outputs/apk/debug/app-debug.apk
