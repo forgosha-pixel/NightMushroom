@@ -16,6 +16,12 @@ jobs:
           mkdir -p project
           unzip -o NightMushroom_GitHub_ready.zip -d project
 
+      - name: Fix Java and Kotlin targets
+        run: |
+          FILE="project/NightMushroom/app/build.gradle"
+          sed -i '/android {/a\    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n\n    kotlinOptions {\n        jvmTarget = "17"\n    }' "$FILE"
+          cat "$FILE"
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
